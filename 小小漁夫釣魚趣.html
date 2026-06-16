@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐟 小小漁夫釣魚趣</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe Print', cursive, sans-serif;
+  background: linear-gradient(180deg, #87CEEB 0%, #4FC3F7 30%, #0288D1 70%, #01579B 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  touch-action: manipulation;
+}
+
+.game-container {
+  background: linear-gradient(180deg, #fff8e7 0%, #ffe0b2 100%);
+  border-radius: 50px 50px 36px 36px;
+  padding: 18px 24px 22px;
+  max-width: 780px;
+  width: 94vw;
+  max-height: 97vh;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.6);
+  position: relative;
+  border: 4px solid #fff3e0;
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  text-align: center;
+  font-size: 2.2em;
+  color: #e65100;
+  text-shadow: 3px 3px 0 #ffe0b2, 0 4px 12px rgba(255,152,0,0.3);
+  margin-bottom: 2px;
+  letter-spacing: 3px;
+}
+
+/* ===== STORY BOX ===== */
+.story-box {
+  background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+  border-radius: 40px;
+  padding: 10px 18px;
+  margin: 4px 0 10px;
+  text-align: center;
+  font-size: 1.15em;
+  color: #01579B;
+  border: 3px solid #90CAF9;
+  box-shadow: inset 0 2px 8px rgba(255,255,255,0.5), 0 3px 10px rgba(2,136,209,0.2);
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
+  transition: background 0.5s;
+}
+
+.story-box.highlight-red { background: linear-gradient(135deg, #FFEBEE, #FFCDD2); border-color: #EF9A9A; color: #B71C1C; }
+.story-box.highlight-blue { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); border-color: #90CAF9; color: #01579B; }
+.story-box.highlight-yellow { background: linear-gradient(135deg, #FFFDE7, #FFF9C4); border-color: #FFD54F; color: #F57F17; }
+.story-box.highlight-green { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); border-color: #A5D6A7; color: #1B5E20; }
+.story-box.highlight-purple { background: linear-gradient(135deg, #F3E5F5, #E1BEE7); border-color: #CE93D8; color: #4A148C; }
+.story-box.highlight-celebrate { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); border-color: #FFB74D; color: #E65100; }
+
+/* ===== TOP BAR ===== */
+.top-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.score-box {
+  background: linear-gradient(135deg, #FF8A65, #FF6F00);
+  color: #fff;
+  padding: 8px 24px;
+  border-radius: 50px;
+  font-size: 1.4em;
+  font-weight: bold;
+  box-shadow: 0 4px 15px rgba(255,111,0,0.4);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-box span { font-size: 1.3em; }
+
+.goal-box {
+  background: linear-gradient(135deg, #42A5F5, #1565C0);
+  color: #fff;
+  padding: 8px 20px;
+  border-radius: 50px;
+  font-size: 1.2em;
+  font-weight: bold;
+  box-shadow: 0 4px 15px rgba(21,101,192,0.4);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reset-btn {
+  background: linear-gradient(135deg, #81C784, #43A047);
+  border: none;
+  color: #fff;
+  font-size: 1.2em;
+  padding: 8px 20px;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(76,175,80,0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+  font-family: inherit;
+  font-weight: bold;
+  touch-action: manipulation;
+}
+
+.reset-btn:active { transform: scale(0.9); box-shadow: 0 2px 8px rgba(76,175,80,0.3); }
+
+/* ===== POND ===== */
+.pond-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 40px;
+  overflow: hidden;
+  border: 4px solid #81D4FA;
+  box-shadow: inset 0 -8px 30px rgba(0,0,0,0.15), 0 8px 30px rgba(0,0,0,0.1);
+  margin-bottom: 8px;
+  background: linear-gradient(180deg, #4DD0E1 0%, #00ACC1 30%, #00897B 70%, #00695C 100%);
+  touch-action: manipulation;
+}
+
+/* Water surface shine */
+.pond-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 30%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.05) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Wave decoration top */
+.wave-top {
+  position: absolute;
+  top: -6px; left: 0;
+  width: 200%; height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24'%3E%3Cpath d='M0,12 C200,0 400,24 600,12 C800,0 1000,24 1200,12 L1200,24 L0,24 Z' fill='rgba(255,255,255,0.15)'/%3E%3C/svg%3E") repeat-x;
+  background-size: 600px 24px;
+  animation: waveAnim 4s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes waveAnim {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-300px); }
+}
+
+/* Bottom wave */
+.wave-bottom {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 200%; height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 20'%3E%3Cpath d='M0,10 C300,0 600,20 900,10 C1100,2 1200,10 1200,10 L1200,20 L0,20 Z' fill='rgba(0,77,64,0.2)'/%3E%3C/svg%3E") repeat-x;
+  background-size: 600px 20px;
+  animation: waveAnim2 3s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes waveAnim2 {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-300px); }
+}
+
+/* Seaweed decorations */
+.seaweed {
+  position: absolute;
+  bottom: 0;
+  font-size: 3em;
+  opacity: 0.2;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ===== FISH ===== */
+.pond-area {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 3;
+}
+
+.fish {
+  position: absolute;
+  cursor: pointer;
+  transition: none;
+  z-index: 5;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+.fish-body {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6em;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border: 3px solid rgba(255,255,255,0.5);
+  transition: transform 0.2s;
+  position: relative;
+}
+
+.fish:not(.caught):active .fish-body {
+  transform: scale(0.85);
+}
+
+.fish .fish-emoji {
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1));
+}
+
+/* Fish direction indicators */
+.fish.facing-right .fish-emoji { transform: scaleX(1); }
+.fish.facing-left .fish-emoji { transform: scaleX(-1); }
+
+/* ===== FISH CATCH ANIMATION ===== */
+.fish.caught {
+  z-index: 10;
+  pointer-events: none;
+}
+
+.fish.caught .fish-body {
+  animation: fishCatch 0.6s ease-in forwards;
+}
+
+@keyframes fishCatch {
+  0% { transform: scale(1); opacity: 1; }
+  30% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.3) translateY(-120px); opacity: 0; }
+}
+
+/* ===== FISHING LINE ===== */
+.fishing-line {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #888, #bbb);
+  z-index: 4;
+  transform-origin: top center;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 2px;
+}
+
+.fishing-line.active {
+  opacity: 1;
+}
+
+.fishing-hook {
+  position: absolute;
+  font-size: 1.6em;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(-50%);
+}
+
+.fishing-hook.active { opacity: 1; }
+
+/* ===== SPLASH ===== */
+.splash {
+  position: absolute;
+  font-size: 2.5em;
+  z-index: 15;
+  pointer-events: none;
+  animation: splashAnim 0.7s ease-out forwards;
+}
+
+@keyframes splashAnim {
+  0% { transform: scale(0.3) translateY(0); opacity: 1; }
+  50% { transform: scale(1.2) translateY(-20px); opacity: 1; }
+  100% { transform: scale(1.5) translateY(-40px); opacity: 0; }
+}
+
+/* ===== BUBBLES ===== */
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.15);
+  pointer-events: none;
+  z-index: 1;
+  animation: bubbleRise linear infinite;
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(-100vh) scale(0.6); opacity: 0; }
+}
+
+/* ===== BUCKET ===== */
+.bucket-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 0;
+  min-height: 40px;
+  flex-wrap: wrap;
+}
+
+.bucket-label {
+  font-size: 1.3em;
+  color: #5D4037;
+  font-weight: bold;
+  margin-right: 4px;
+}
+
+.bucket-fish {
+  font-size: 1.5em;
+  animation: bucketPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes bucketPop {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+/* ===== RULES BANNER ===== */
+.rules-banner {
+  background: linear-gradient(135deg, #FFF8E1, #FFECB3);
+  border-radius: 20px;
+  padding: 6px 14px;
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 0.95em;
+  color: #E65100;
+  border: 2px dashed #FFB74D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.credit {
+  text-align: center;
+  color: #8D6E63;
+  font-size: 0.85em;
+  opacity: 0.6;
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: rgba(0,0,0,0.82);
+  color: #fff;
+  padding: 24px 48px;
+  border-radius: 30px;
+  font-size: 2em;
+  font-weight: bold;
+  z-index: 100;
+  text-align: center;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  border: 3px solid rgba(255,255,255,0.2);
+  max-width: 85vw;
+  line-height: 1.4;
+}
+
+.toast.show { transform: translate(-50%, -50%) scale(1); }
+.toast.success { background: rgba(46,125,50,0.92); border-color: #A5D6A7; }
+.toast.error { background: rgba(230,81,0,0.92); border-color: #FFCC80; }
+.toast.celebrate { background: rgba(255,152,0,0.95); border-color: #FFD54F; }
+.toast.info { background: rgba(2,136,209,0.92); border-color: #81D4FA; }
+
+/* ===== CONFETTI CANVAS ===== */
+#confetti-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 90;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  .game-container { padding: 12px 12px 14px; border-radius: 30px; width: 96vw; }
+  h1 { font-size: 1.5em; letter-spacing: 2px; margin-bottom: 0; }
+  .story-box { font-size: 0.95em; padding: 8px 12px; min-height: 50px; margin: 2px 0 8px; }
+  .top-bar { gap: 8px; margin-bottom: 8px; }
+  .score-box { font-size: 1em; padding: 5px 14px; }
+  .goal-box { font-size: 0.9em; padding: 5px 12px; }
+  .reset-btn { font-size: 0.9em; padding: 5px 12px; }
+  .pond-wrapper { aspect-ratio: 16 / 11; border-radius: 28px; }
+  .fish-body { font-size: 1.2em; }
+  .bucket-area { min-height: 32px; }
+  .bucket-fish { font-size: 1.2em; }
+  .rules-banner { font-size: 0.8em; padding: 4px 10px; }
+  .toast { font-size: 1.2em; padding: 16px 24px; border-radius: 20px; }
+  .seaweed { font-size: 2em; }
+}
+
+@media (max-width: 400px) {
+  .game-container { padding: 8px 8px 10px; border-radius: 24px; }
+  h1 { font-size: 1.2em; }
+  .story-box { font-size: 0.85em; min-height: 42px; padding: 6px 10px; }
+  .score-box { font-size: 0.8em; padding: 4px 10px; }
+  .goal-box { font-size: 0.75em; padding: 4px 8px; }
+  .reset-btn { font-size: 0.75em; padding: 4px 8px; }
+  .fish-body { font-size: 1em; }
+  .toast { font-size: 1em; padding: 12px 16px; }
+}
+
+@media (max-height: 700px) {
+  .game-container { padding: 8px 16px 10px; }
+  h1 { font-size: 1.3em; }
+  .story-box { font-size: 0.9em; min-height: 40px; padding: 6px 12px; margin-bottom: 6px; }
+  .top-bar { margin-bottom: 6px; gap: 6px; }
+  .score-box { font-size: 0.9em; padding: 4px 12px; }
+  .goal-box { font-size: 0.8em; padding: 4px 10px; }
+  .reset-btn { font-size: 0.85em; padding: 4px 10px; }
+  .pond-wrapper { aspect-ratio: 16 / 9; }
+  .fish-body { font-size: 1em; }
+}
+
+@media (min-width: 768px) {
+  .fish-body { font-size: 2em; }
+  .pond-wrapper { aspect-ratio: 16 / 9; }
+  .story-box { font-size: 1.3em; min-height: 68px; }
+}
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>🐟 小小漁夫釣魚趣</h1>
+
+  <div class="story-box" id="storyBox">
+    🌊 歡迎來到釣魚池！點擊小魚就能釣起來喔！
+  </div>
+
+  <div class="rules-banner">
+    <span>📋</span>
+    <span id="ruleText">👆 點擊魚兒釣起來，放進桶子裡！</span>
+  </div>
+
+  <div class="top-bar">
+    <div class="score-box">
+      🐟 得分：<span id="score">0</span>
+    </div>
+    <div class="goal-box" id="goalBox">
+      🎯 <span id="goalText">自由釣魚</span>
+    </div>
+    <button class="reset-btn" id="resetBtn">🔄 重新開始</button>
+  </div>
+
+  <div class="pond-wrapper" id="pondWrapper">
+    <div class="wave-top"></div>
+    <div class="wave-bottom"></div>
+    <div class="seaweed" style="left:5%;">🌿</div>
+    <div class="seaweed" style="left:25%;font-size:2.5em;">🌿</div>
+    <div class="seaweed" style="right:15%;font-size:2.8em;">🌿</div>
+    <div class="seaweed" style="right:5%;font-size:2.2em;">🌿</div>
+
+    <div class="pond-area" id="pondArea"></div>
+    <div class="fishing-line" id="fishingLine"></div>
+    <div class="fishing-hook" id="fishingHook">🪝</div>
+  </div>
+
+  <div class="bucket-area" id="bucketArea">
+    <span class="bucket-label">🪣</span>
+  </div>
+
+  <div class="credit">製作人：81410311 🐟🐠🐡</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+// ===== FISH TYPES =====
+const FISH_TYPES = [
+  { emoji: '🐟', color: '#FF5252', bg: '#FFCDD2', name: '紅魚', cssClass: 'highlight-red' },
+  { emoji: '🐠', color: '#FF9800', bg: '#FFE0B2', name: '橘魚', cssClass: 'highlight-red' },
+  { emoji: '🐡', color: '#FFEB3B', bg: '#FFF9C4', name: '黃魚', cssClass: 'highlight-yellow' },
+  { emoji: '🐟', color: '#4CAF50', bg: '#C8E6C9', name: '綠魚', cssClass: 'highlight-green' },
+  { emoji: '🐠', color: '#2196F3', bg: '#BBDEFB', name: '藍魚', cssClass: 'highlight-blue' },
+  { emoji: '🐡', color: '#9C27B0', bg: '#E1BEE7', name: '紫魚', cssClass: 'highlight-purple' }
+];
+
+// ===== STORY PROMPTS =====
+const STORY_PROMPTS = [
+  { text: '🌊 池塘裡好多魚兒在游泳！點擊牠們就能釣起來喔！', min: 0, cls: '' },
+  { text: '🌟 你真是厲害的小漁夫！繼續加油！', min: 3, cls: 'highlight-celebrate' },
+  { text: '🌈 哇！看看你釣到什麼顏色的魚？好漂亮！', min: 5, cls: '' },
+  { text: '🔴 找找看，池塘裡有紅色的魚嗎？試著釣釣看！', min: 7, cls: 'highlight-red' },
+  { text: '🏆 你已經釣到好多魚了！超級漁夫！', min: 10, cls: 'highlight-celebrate' },
+  { text: '🔵 現在找找藍色的魚在哪裡？', min: 13, cls: 'highlight-blue' },
+  { text: '🎉 太棒了！每條魚都好喜歡你！', min: 16, cls: 'highlight-celebrate' },
+  { text: '🟡 你能找到黃色的魚嗎？仔細看喔！', min: 19, cls: 'highlight-yellow' },
+  { text: '💪 你好厲害！釣魚高手就是你！', min: 22, cls: 'highlight-celebrate' },
+  { text: '🎊 超級小漁夫！池塘的魚都快被你釣光啦！', min: 26, cls: 'highlight-celebrate' }
+];
+
+const RULES = [
+  '👆 點擊魚兒就可以釣起來！',
+  '🐟 釣到的魚會放進桶子裡喔！',
+  '🎯 試試看釣到不同顏色的魚！',
+  '🌟 每釣到一條魚就得一分！',
+  '🏆 挑戰看看能釣到幾條魚！'
+];
+
+// ===== AUDIO ENGINE =====
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) { audioCtx = new AudioCtx(); }
+}
+
+function playSplash() {
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const noise = audioCtx.createBufferSource();
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.12, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let s = 0; s < data.length; s++) {
+      data[s] = (Math.random() * 2 - 1) * Math.exp(-s / (audioCtx.sampleRate * 0.02));
+    }
+    noise.buffer = buf;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.5, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1200;
+    filter.Q.value = 0.8;
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start(now);
+  } catch(e) {}
+}
+
+function playReel() {
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(300, now);
+    osc.frequency.exponentialRampToValueAtTime(600, now + 0.2);
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.25);
+  } catch(e) {}
+}
+
+function playCheer() {
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    [523, 659, 784, 880, 1047].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.25, now + i * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.1);
+      osc.stop(now + i * 0.1 + 0.2);
+    });
+  } catch(e) {}
+}
+
+function playWow() {
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(600, now);
+    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.15);
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } catch(e) {}
+}
+
+function playCelebration() {
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    [523, 587, 659, 784, 880, 1047, 1175, 1319].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.25, now + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.12);
+      osc.stop(now + i * 0.12 + 0.3);
+    });
+  } catch(e) {}
+}
+
+// ===== CONFETTI =====
+const canvas = document.getElementById('confetti-canvas');
+const ctx = canvas.getContext('2d');
+let confettiPieces = [];
+let confettiRunning = false;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class ConfettiPiece {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = -20;
+    this.size = Math.random() * 12 + 6;
+    this.color = `hsl(${Math.random() * 360}, 90%, 65%)`;
+    this.speedY = Math.random() * 3 + 2;
+    this.speedX = (Math.random() - 0.5) * 4;
+    this.rotation = Math.random() * 360;
+    this.rotSpeed = (Math.random() - 0.5) * 10;
+    this.swing = Math.random() * 2 + 1;
+    this.swingSpeed = Math.random() * 0.05 + 0.02;
+    this.phase = Math.random() * Math.PI * 2;
+    this.life = 1;
+    this.decay = Math.random() * 0.003 + 0.001;
+  }
+  update() {
+    this.y += this.speedY;
+    this.x += this.speedX + Math.sin(this.phase) * this.swing * 0.3;
+    this.phase += this.swingSpeed;
+    this.rotation += this.rotSpeed;
+    this.life -= this.decay;
+  }
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate((this.rotation * Math.PI) / 180);
+    ctx.globalAlpha = Math.max(0, this.life);
+    ctx.fillStyle = this.color;
+    ctx.shadowColor = this.color;
+    ctx.shadowBlur = 6;
+    ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+    ctx.restore();
+  }
+}
+
+function spawnFirework() {
+  const cx = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+  const cy = Math.random() * canvas.height * 0.5 + canvas.height * 0.1;
+  const count = 40 + Math.floor(Math.random() * 30);
+  const hue = Math.random() * 360;
+  for (let i = 0; i < count; i++) {
+    const p = new ConfettiPiece();
+    p.x = cx; p.y = cy;
+    p.color = `hsl(${hue + (Math.random() - 0.5) * 40}, 95%, 60%)`;
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+    const speed = Math.random() * 6 + 3;
+    p.speedX = Math.cos(angle) * speed;
+    p.speedY = Math.sin(angle) * speed;
+    p.decay = Math.random() * 0.008 + 0.004;
+    p.size = Math.random() * 8 + 4;
+    confettiPieces.push(p);
+  }
+}
+
+function animateConfetti() {
+  if (!confettiRunning) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  confettiPieces = confettiPieces.filter(p => p.life > 0);
+  confettiPieces.forEach(p => { p.update(); p.draw(); });
+  if (confettiPieces.length > 0 || confettiRunning) {
+    requestAnimationFrame(animateConfetti);
+  }
+}
+
+function startConfetti() {
+  confettiRunning = true;
+  for (let i = 0; i < 60; i++) {
+    const p = new ConfettiPiece();
+    p.y = Math.random() * canvas.height;
+    p.life = 1;
+    p.decay = Math.random() * 0.004 + 0.002;
+    confettiPieces.push(p);
+  }
+  let fireworkCount = 0;
+  window._fireworkInterval = setInterval(() => {
+    if (!confettiRunning) { clearInterval(window._fireworkInterval); return; }
+    spawnFirework();
+    fireworkCount++;
+    if (fireworkCount >= 6) clearInterval(window._fireworkInterval);
+  }, 400);
+  animateConfetti();
+}
+
+function stopConfetti() {
+  confettiRunning = false;
+  if (window._fireworkInterval) {
+    clearInterval(window._fireworkInterval);
+    window._fireworkInterval = null;
+  }
+  setTimeout(() => { confettiPieces = []; ctx.clearRect(0, 0, canvas.width, canvas.height); }, 2000);
+}
+
+// ===== TOAST =====
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+
+function showToast(message, type, duration) {
+  toastEl.textContent = message;
+  toastEl.className = 'toast ' + (type || '');
+  void toastEl.offsetWidth;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.classList.remove('show'); }, duration || 2000);
+}
+
+// ===== GAME STATE =====
+const pondArea = document.getElementById('pondArea');
+const pondWrapper = document.getElementById('pondWrapper');
+const scoreEl = document.getElementById('score');
+const goalText = document.getElementById('goalText');
+const storyBox = document.getElementById('storyBox');
+const ruleText = document.getElementById('ruleText');
+const bucketArea = document.getElementById('bucketArea');
+const fishingLine = document.getElementById('fishingLine');
+const fishingHook = document.getElementById('fishingHook');
+
+let fishList = [];
+let score = 0;
+let isCatching = false;
+let animFrameId = null;
+let gameRunning = true;
+let fishSpawnTimer = null;
+let totalCaught = 0;
+let ruleIndex = 0;
+
+// ===== FISH CLASS =====
+class PondFish {
+  constructor(forcedType) {
+    this.type = forcedType !== undefined ? forcedType : Math.floor(Math.random() * FISH_TYPES.length);
+    const info = FISH_TYPES[this.type];
+    this.size = 60 + Math.random() * 16;
+    this.element = null;
+    this.active = true;
+    this.caught = false;
+    this.facingRight = Math.random() > 0.5;
+
+    const pond = pondWrapper.getBoundingClientRect();
+    const w = pond.width;
+    const h = pond.height;
+    this.x = this.size + Math.random() * (w - this.size * 2);
+    this.y = this.size + Math.random() * (h - this.size * 2 - 20);
+    this.vx = (Math.random() * 1.2 + 0.4) * (this.facingRight ? 1 : -1);
+    this.vy = (Math.random() - 0.5) * 0.6;
+    this.wobblePhase = Math.random() * Math.PI * 2;
+    this.wobbleSpeed = Math.random() * 0.02 + 0.01;
+
+    this._createElement();
+  }
+
+  _createElement() {
+    const info = FISH_TYPES[this.type];
+    this.element = document.createElement('div');
+    this.element.className = 'fish' + (this.facingRight ? ' facing-right' : ' facing-left');
+    this.element.style.width = this.size + 'px';
+    this.element.style.height = this.size + 'px';
+
+    const body = document.createElement('div');
+    body.className = 'fish-body';
+    body.style.background = `linear-gradient(145deg, ${info.bg}, ${info.color})`;
+    body.style.color = '#fff';
+    body.style.textShadow = '0 2px 4px rgba(0,0,0,0.2)';
+    body.style.border = '3px solid ' + info.color;
+
+    const emoji = document.createElement('span');
+    emoji.className = 'fish-emoji';
+    emoji.textContent = info.emoji;
+    body.appendChild(emoji);
+    this.element.appendChild(body);
+
+    this.element.addEventListener('click', (e) => { e.stopPropagation(); this._onTap(); });
+    this.element.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); this._onTap(); });
+
+    pondArea.appendChild(this.element);
+    this._updatePosition();
+  }
+
+  _updatePosition() {
+    if (this.element && this.active) {
+      this.element.style.transform = `translate(${this.x - this.size/2}px, ${this.y - this.size/2}px)`;
+    }
+  }
+
+  _onTap() {
+    if (!this.active || this.caught || isCatching || !gameRunning) return;
+    ensureAudio();
+    this._catch();
+  }
+
+  _catch() {
+    this.caught = true;
+    isCatching = true;
+    this.active = false;
+    const info = FISH_TYPES[this.type];
+
+    // Get fish center position relative to pond
+    const pondRect = pondArea.getBoundingClientRect();
+    const fishRect = this.element.getBoundingClientRect();
+    const fishCx = fishRect.left - pondRect.left + fishRect.width / 2;
+    const fishCy = fishRect.top - pondRect.top + fishRect.height / 2;
+
+    // Play reel sound
+    playReel();
+
+    // Show fishing line
+    fishingLine.style.left = fishCx + 'px';
+    fishingLine.style.top = '0px';
+    fishingLine.style.height = '0px';
+    fishingLine.classList.add('active');
+
+    // Show hook at fish position
+    fishingHook.style.left = fishCx + 'px';
+    fishingHook.style.top = fishCy + 'px';
+    fishingHook.classList.add('active');
+
+    // Animate line dropping to fish
+    requestAnimationFrame(() => {
+      fishingLine.style.transition = 'height 0.25s ease-out';
+      fishingLine.style.height = fishCy + 'px';
+    });
+
+    // Add catch class to fish
+    setTimeout(() => {
+      this.element.classList.add('caught');
+    }, 100);
+
+    // After catch animation complete
+    setTimeout(() => {
+      // Remove fish
+      if (this.element && this.element.parentNode) {
+        this.element.parentNode.removeChild(this.element);
+      }
+
+      // Hide line and hook
+      fishingLine.classList.remove('active');
+      fishingHook.classList.remove('active');
+      fishingLine.style.transition = 'none';
+
+      // Play splash
+      playSplash();
+
+      // Show splash effect
+      this._showSplash(fishCx, fishCy);
+
+      // Update score
+      score++;
+      totalCaught++;
+      scoreEl.textContent = score;
+
+      // Add fish to bucket
+      this._addToBucket(info);
+
+      // Update story
+      updateStory();
+
+      // Update goal
+      updateGoal();
+
+      // Show random toast
+      const msgs = [
+        '🐟 釣到一條' + info.name + '！', '🎣 上鉤了！好棒！',
+        '🌟 太厲害了！', '👏 好棒！', '✨ 又釣到一條！'
+      ];
+      showToast(msgs[Math.floor(Math.random() * msgs.length)], 'success', 1500);
+
+      // Play random sound
+      if (Math.random() > 0.5) playCheer();
+      else playWow();
+
+      // Check for celebration milestones
+      if (score > 0 && score % 5 === 0) {
+        setTimeout(() => {
+          showToast('🎉 已經釣到 ' + score + ' 條魚了！超級厲害！', 'celebrate', 2500);
+          playCelebration();
+          startConfetti();
+        }, 400);
+      }
+
+      isCatching = false;
+
+      // Spawn new fish after delay
+      if (gameRunning) {
+        setTimeout(() => { spawnFish(); }, 600 + Math.random() * 400);
+      }
+    }, 600);
+  }
+
+  _showSplash(cx, cy) {
+    const splash = document.createElement('div');
+    splash.className = 'splash';
+    splash.textContent = '💦';
+    splash.style.left = (cx - 20) + 'px';
+    splash.style.top = (cy - 20) + 'px';
+    pondArea.appendChild(splash);
+    setTimeout(() => { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 800);
+
+    // Second splash
+    setTimeout(() => {
+      const s2 = document.createElement('div');
+      s2.className = 'splash';
+      s2.textContent = '🌊';
+      s2.style.left = (cx - 30 + Math.random() * 20) + 'px';
+      s2.style.top = (cy - 30 + Math.random() * 20) + 'px';
+      s2.style.fontSize = '3em';
+      pondArea.appendChild(s2);
+      setTimeout(() => { if (s2.parentNode) s2.parentNode.removeChild(s2); }, 800);
+    }, 150);
+  }
+
+  _addToBucket(info) {
+    const fishIcon = document.createElement('span');
+    fishIcon.className = 'bucket-fish';
+    fishIcon.textContent = info.emoji;
+    fishIcon.style.color = info.color;
+    fishIcon.title = info.name;
+    bucketArea.appendChild(fishIcon);
+  }
+
+  update(pondW, pondH) {
+    if (!this.active || this.caught) return;
+
+    this.wobblePhase += this.wobbleSpeed;
+    this.x += this.vx;
+    this.y += this.vy + Math.sin(this.wobblePhase) * 0.15;
+
+    // Bounce off edges
+    const margin = this.size / 2;
+    if (this.x < margin) { this.x = margin; this.vx = Math.abs(this.vx); this.facingRight = true; }
+    if (this.x > pondW - margin) { this.x = pondW - margin; this.vx = -Math.abs(this.vx); this.facingRight = false; }
+    if (this.y < margin) { this.y = margin; this.vy = Math.abs(this.vy); }
+    if (this.y > pondH - margin) { this.y = pondH - margin; this.vy = -Math.abs(this.vy); }
+
+    // Update facing direction
+    if (this.element) {
+      if (this.vx > 0) this.element.classList.add('facing-right');
+      else this.element.classList.remove('facing-right');
+      if (this.vx < 0) this.element.classList.add('facing-left');
+      else this.element.classList.remove('facing-left');
+    }
+
+    // Occasional direction changes
+    if (Math.random() < 0.002) {
+      this.vx = (Math.random() * 1.2 + 0.4) * (Math.random() > 0.5 ? 1 : -1);
+      this.vy = (Math.random() - 0.5) * 0.6;
+    }
+
+    this._updatePosition();
+  }
+}
+
+// ===== GAME FUNCTIONS =====
+let targetColor = null;
+
+function spawnFish() {
+  if (!gameRunning) return;
+  const activeCount = fishList.filter(f => f.active && !f.caught).length;
+  if (activeCount >= 6) return;
+
+  // Maybe spawn a fish of the target color
+  let type = null;
+  if (targetColor !== null && Math.random() < 0.35) {
+    // Find fish of target color
+    const possible = FISH_TYPES.map((ft, i) => i).filter(i => {
+      const name = FISH_TYPES[i].name;
+      if (targetColor === 'red') return name === '紅魚' || name === '橘魚';
+      if (targetColor === 'blue') return name === '藍魚';
+      if (targetColor === 'yellow') return name === '黃魚';
+      if (targetColor === 'green') return name === '綠魚';
+      if (targetColor === 'purple') return name === '紫魚';
+      return false;
+    });
+    if (possible.length > 0) type = possible[Math.floor(Math.random() * possible.length)];
+  }
+
+  const fish = new PondFish(type);
+  fishList.push(fish);
+}
+
+function updateStory() {
+  let prompt = STORY_PROMPTS[0];
+  for (let i = STORY_PROMPTS.length - 1; i >= 0; i--) {
+    if (totalCaught >= STORY_PROMPTS[i].min) {
+      prompt = STORY_PROMPTS[i];
+      break;
+    }
+  }
+  storyBox.textContent = prompt.text;
+  storyBox.className = 'story-box ' + prompt.cls;
+
+  // Update rules periodically
+  if (totalCaught > 0 && totalCaught % 4 === 0) {
+    ruleIndex = (ruleIndex + 1) % RULES.length;
+    ruleText.textContent = RULES[ruleIndex];
+  }
+}
+
+function updateGoal() {
+  if (totalCaught < 5) {
+    goalText.textContent = '自由釣魚';
+    targetColor = null;
+    goalBox.style.background = 'linear-gradient(135deg, #42A5F5, #1565C0)';
+  } else if (totalCaught < 10) {
+    goalText.textContent = '🔴 釣紅色的魚';
+    targetColor = 'red';
+    goalBox.style.background = 'linear-gradient(135deg, #EF5350, #C62828)';
+  } else if (totalCaught < 15) {
+    goalText.textContent = '🔵 釣藍色的魚';
+    targetColor = 'blue';
+    goalBox.style.background = 'linear-gradient(135deg, #42A5F5, #1565C0)';
+  } else if (totalCaught < 20) {
+    goalText.textContent = '🟡 釣黃色的魚';
+    targetColor = 'yellow';
+    goalBox.style.background = 'linear-gradient(135deg, #FFEE58, #F9A825)';
+  } else if (totalCaught < 25) {
+    goalText.textContent = '🟢 釣綠色的魚';
+    targetColor = 'green';
+    goalBox.style.background = 'linear-gradient(135deg, #66BB6A, #2E7D32)';
+  } else if (totalCaught < 30) {
+    goalText.textContent = '🟣 釣紫色的魚';
+    targetColor = 'purple';
+    goalBox.style.background = 'linear-gradient(135deg, #AB47BC, #6A1B9A)';
+  } else {
+    goalText.textContent = '🏆 釣魚高手！';
+    targetColor = null;
+    goalBox.style.background = 'linear-gradient(135deg, #FFA726, #E65100)';
+  }
+}
+
+// ===== GAME LOOP =====
+function gameLoop() {
+  if (!gameRunning) return;
+  const pond = pondArea.getBoundingClientRect();
+  const w = pond.width;
+  const h = pond.height;
+
+  fishList.forEach(fish => {
+    if (fish.active) fish.update(w, h);
+  });
+
+  animFrameId = requestAnimationFrame(gameLoop);
+}
+
+// ===== BUBBLES =====
+function spawnBubble() {
+  if (!gameRunning) return;
+  const pond = pondWrapper.getBoundingClientRect();
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  const size = 6 + Math.random() * 14;
+  bubble.style.width = size + 'px';
+  bubble.style.height = size + 'px';
+  bubble.style.left = (Math.random() * 80 + 10) + '%';
+  bubble.style.bottom = '0px';
+  bubble.style.animationDuration = (4 + Math.random() * 4) + 's';
+  bubble.style.animationDelay = (Math.random() * 2) + 's';
+  pondArea.appendChild(bubble);
+  setTimeout(() => { if (bubble.parentNode) bubble.parentNode.removeChild(bubble); }, 8000);
+}
+
+let bubbleInterval = null;
+
+function startBubbles() {
+  bubbleInterval = setInterval(spawnBubble, 800);
+}
+
+// ===== RESIZE HANDLER =====
+let resizeTimeout = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimeout);
+  resizeTimeout = setTimeout(() => {
+    // Recalculate fish positions to stay in bounds
+    const pond = pondArea.getBoundingClientRect();
+    fishList.forEach(fish => {
+      if (!fish.active) return;
+      if (fish.x < fish.size/2) fish.x = fish.size/2;
+      if (fish.x > pond.width - fish.size/2) fish.x = pond.width - fish.size/2;
+      if (fish.y < fish.size/2) fish.y = fish.size/2;
+      if (fish.y > pond.height - fish.size/2) fish.y = pond.height - fish.size/2;
+    });
+  }, 300);
+});
+
+// ===== RESET =====
+function resetGame() {
+  stopConfetti();
+
+  // Clean up fish elements
+  fishList.forEach(f => {
+    if (f.element && f.element.parentNode) f.element.parentNode.removeChild(f.element);
+  });
+  fishList = [];
+  score = 0;
+  totalCaught = 0;
+  isCatching = false;
+  gameRunning = false;
+  targetColor = null;
+
+  if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+  if (fishSpawnTimer) { clearInterval(fishSpawnTimer); fishSpawnTimer = null; }
+  if (bubbleInterval) { clearInterval(bubbleInterval); bubbleInterval = null; }
+
+  // Reset UI
+  scoreEl.textContent = '0';
+  bucketArea.innerHTML = '<span class="bucket-label">🪣</span>';
+  storyBox.textContent = '🌊 歡迎來到釣魚池！點擊小魚就能釣起來喔！';
+  storyBox.className = 'story-box';
+  ruleText.textContent = RULES[0];
+  goalText.textContent = '自由釣魚';
+  goalBox.style.background = 'linear-gradient(135deg, #42A5F5, #1565C0)';
+  fishingLine.classList.remove('active');
+  fishingHook.classList.remove('active');
+  fishingLine.style.transition = 'none';
+
+  // Restart
+  gameRunning = true;
+  startBubbles();
+
+  // Spawn initial fish
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => spawnFish(), i * 200);
+  }
+
+  // Add more fish periodically
+  fishSpawnTimer = setInterval(() => {
+    if (gameRunning) spawnFish();
+  }, 3000);
+
+  // Start game loop
+  gameLoop();
+}
+
+document.getElementById('resetBtn').addEventListener('click', resetGame);
+document.getElementById('resetBtn').addEventListener('touchend', (e) => {
+  e.preventDefault();
+  resetGame();
+});
+
+// ===== INIT =====
+function init() {
+  resetGame();
+  // Show intro toast
+  setTimeout(() => {
+    showToast('🐟 點擊魚兒就能釣起來喔！', 'info', 2500);
+  }, 500);
+}
+
+init();
+</script>
+</body>
+</html>
